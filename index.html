@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>正在跳轉回學成平時成績系統...</title>
+  <style>
+    body {
+      margin: 0; min-height: 100vh; display: grid; place-items: center;
+      font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", sans-serif;
+      background: #F8F9FF; color: #0B1C30;
+    }
+    .card {
+      background: #fff; padding: 28px 36px; border-radius: 16px;
+      border: 1px solid #C1C7D2; text-align: center;
+      box-shadow: 0 8px 24px rgba(0, 86, 146, 0.08);
+    }
+    .card h1 { margin: 0 0 8px; font-size: 20px; color: #005692; }
+    .card p { margin: 0; font-size: 14px; color: #414751; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Google 登入驗證中…</h1>
+    <p id="msg">正在安全跳轉回學成平時成績系統，請稍候。</p>
+  </div>
+  <script>
+    (function () {
+      var TARGET = "https://script.google.com/macros/s/AKfycbz2w0wzdmX_o16VPwgVWEaPXt_TsmWjC3ZB7MZRcNRYqqJhojV235heHGcByyTvzY1pbA/exec";
+      var src = new URLSearchParams(window.location.search);
+      var clean = new URLSearchParams();
+      ["code", "state", "error"].forEach(function (k) {
+        if (src.has(k)) clean.set(k, src.get(k));
+      });
+      var qs = clean.toString();
+      window.location.replace(qs ? TARGET + "?" + qs : TARGET);
+    })();
+  </script>
+</body>
+</html>
