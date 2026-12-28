@@ -2,28 +2,90 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>正在跳轉回平時成績系統...</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>平時成績系統</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2325416E'/%3E%3Crect x='16' y='16' width='32' height='32' rx='6' fill='none' stroke='%23FFFFFF' stroke-width='4'/%3E%3Cline x1='16' y1='27' x2='48' y2='27' stroke='%23FFFFFF' stroke-width='3.5'/%3E%3Cline x1='28' y1='27' x2='28' y2='48' stroke='%23FFFFFF' stroke-width='3.5'/%3E%3C/svg%3E" />
   <style>
-    body {
-      margin: 0; min-height: 100vh; display: grid; place-items: center;
+    :root {
+      --bg: #FAF8F4;
+      --ink: #1D2430;
+      --muted: #5A6475;
+      --accent: #25416E;
+      --ring: rgba(37, 65, 110, 0.18);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #111318;
+        --ink: #E8ECF2;
+        --muted: #9AA3B2;
+        --accent: #8AB4F8;
+        --ring: rgba(138, 180, 248, 0.22);
+      }
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--ink);
       font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", sans-serif;
-      background: #F8F9FF; color: #0B1C30;
     }
-    .card {
-      background: #fff; padding: 28px 36px; border-radius: 16px;
-      border: 1px solid #C1C7D2; text-align: center;
-      box-shadow: 0 8px 24px rgba(0, 86, 146, 0.08);
+    #loader {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      background: var(--bg);
+      z-index: 10;
+      transition: opacity 0.22s ease;
     }
-    .card h1 { margin: 0 0 8px; font-size: 20px; color: #005692; }
-    .card p { margin: 0; font-size: 14px; color: #414751; }
+    #loader.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+    .spinner {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 3px solid var(--ring);
+      border-top-color: var(--accent);
+      animation: spin 0.75s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .msg {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--muted);
+      letter-spacing: 0.02em;
+    }
+    #appFrame {
+      display: block;
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      border: 0;
+      background: var(--bg);
+    }
   </style>
 </head>
 <body>
-  <div class="card">
-    <h1>Google 登入驗證中…</h1>
-    <p id="msg">正在安全跳轉回平時成績系統，請稍候。</p>
+  <div id="loader" aria-live="polite">
+    <div class="spinner"></div>
+    <div id="msg" class="msg">正在載入平時成績系統…</div>
   </div>
+  <iframe
+    id="appFrame"
+    title="平時成績系統"
+    allow="clipboard-read; clipboard-write"
+    referrerpolicy="no-referrer-when-downgrade"
+  ></iframe>
   <script>
     (function () {
       var TARGET = "https://script.google.com/macros/s/AKfycbz2w0wzdmX_o16VPwgVWEaPXt_TsmWjC3ZB7MZRcNRYqqJhojV235heHGcByyTvzY1pbA/exec";
@@ -33,7 +95,24 @@
         if (src.has(k)) clean.set(k, src.get(k));
       });
       var qs = clean.toString();
-      window.location.replace(qs ? TARGET + "?" + qs : TARGET);
+
+      if (src.has("code")) {
+        document.getElementById("msg").textContent = "Google 登入驗證中，請稍候…";
+      }
+
+      if (window.location.search) {
+        try {
+          window.history.replaceState({}, "", window.location.pathname);
+        } catch (e) {}
+      }
+
+      var frame = document.getElementById("appFrame");
+      var loader = document.getElementById("loader");
+      var hideLoader = function () { loader.classList.add("hidden"); };
+      frame.addEventListener("load", hideLoader, { once: true });
+      setTimeout(hideLoader, 6000);
+
+      frame.src = qs ? (TARGET + "?" + qs) : TARGET;
     })();
   </script>
 </body>
