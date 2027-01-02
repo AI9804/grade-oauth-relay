@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="color-scheme" content="light" />
+  <title>愛班作業點名簿｜雲端共用版</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Chiron+GoRound+TC:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23115E59'/%3E%3Cpath d='M20 33l8 8 16-18' fill='none' stroke='%23FFFFFF' stroke-width='5.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #ECEAE2;
+      --ink: #1F2421;
+      --muted: #49524D;
+      --accent: #115E59;
+      --ring: rgba(17, 94, 89, 0.18);
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Chiron GoRound TC", "Noto Sans TC", sans-serif;
+    }
+    #loader {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      background: var(--bg);
+      z-index: 10;
+      transition: opacity 0.22s ease;
+    }
+    #loader.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+    .spinner {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 3px solid var(--ring);
+      border-top-color: var(--accent);
+      animation: spin 0.75s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .msg {
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--muted);
+      letter-spacing: 0.02em;
+    }
+    #appFrame {
+      display: block;
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      border: 0;
+      background: var(--bg);
+    }
+  </style>
+</head>
+<body>
+  <div id="loader" aria-live="polite">
+    <div class="spinner"></div>
+    <div class="msg">正在載入愛班作業點名簿…</div>
+  </div>
+  <iframe
+    id="appFrame"
+    title="愛班作業點名簿｜雲端共用版"
+    src="https://script.google.com/macros/s/AKfycbw93l4i7Vm5LgrIbJ8emYOr9eU9KrSHCENBcMmbfJCz5WwMhH16P_KiiMRtNRoiWXrn/exec"
+    allow="clipboard-read; clipboard-write"
+    referrerpolicy="no-referrer-when-downgrade"
+  ></iframe>
+  <script>
+    (function () {
+      var frame = document.getElementById("appFrame");
+      var loader = document.getElementById("loader");
+      var hideLoader = function () { loader.classList.add("hidden"); };
+      frame.addEventListener("load", hideLoader, { once: true });
+      setTimeout(hideLoader, 6000);
+    })();
+  </script>
+</body>
+</html>
